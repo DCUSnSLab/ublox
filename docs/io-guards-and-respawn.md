@@ -18,14 +18,16 @@ firmware in a bad state).
   - `UbloxNode::initialize()`: replaced single-attempt `configureUblox()` with
     a bounded retry loop. On total failure, calls `shutdown()` and
     `rclcpp::shutdown()` so the launch system can respawn the process.
-- `ublox_gps/launch/ublox_gps_node-launch.py`
-  - `Node` action gets `respawn` and `respawn_delay`, controlled by env vars.
-  - Removed the `OnProcessExit -> EmitEvent(Shutdown)` handler. With respawn
-    enabled, that handler would cancel the respawn behavior on first exit.
-- `ublox_gps/launch/ublox_gps_node-composed-launch.py`
-  - `ComposableNodeContainer` gets the same `respawn` and `respawn_delay`
-    options. The container is what the OS sees as a process, so respawn is
-    applied there.
+- `ublox_gps/launch/ublox_gps_node-launch.py`,
+  `ublox_gps/launch/ublox_gps_node-composed-launch.py`
+  - Both run the node in a `capa_component_container` and differ only in the
+    parameter file (`zed_f9p.yaml`, `c94_m8p_rover.yaml`).
+  - When the container exits, the launch starts a new one after a delay,
+    controlled by env vars. Each start has a container name of its own
+    (`ublox_gps_container_<n>`): DDS keeps the service of a killed container
+    for some 20 s, and a request to load the node would go there.
+  - No `OnProcessExit -> EmitEvent(Shutdown)` handler, which would tear down
+    the other nodes of the launch.
 
 ## Why
 
