@@ -56,8 +56,8 @@ ros2 launch ublox_gps ublox_gps_node-launch.py
 In another shell:
 
 ```bash
-ros2 topic hz /ublox_gps_node/fix
-ros2 topic echo /ublox_gps_node/fix --once
+ros2 topic hz /sensing/ublox/output/fix
+ros2 topic echo /sensing/ublox/output/fix --once
 ```
 
 **PASS:** `/fix` publishes at the configured rate; `status` field is non-zero
@@ -186,7 +186,7 @@ Verify the following still work, since this branch touched serialization
 and node init:
 
 - `/diagnostics` topic still publishes the same diagnostic-status keys.
-- `/ublox_gps_node/fix_velocity` (or whatever was published before) is still
+- `/sensing/ublox/output/fix_velocity` (or whatever was published before) is still
   published.
 - The composed launch composes into the existing container as before.
 - All existing launch arguments (`device`, `frame_id`, parameter file paths)
